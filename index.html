@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-zMddkE+QPGab/vSoTAkt/QtSkc2cHfKvN1laoiZ/v28='; script-src 'sha256-Cfcyz2ZonkJEWOAm1xnwvV1W7aMksEkKuLHBdsHBFOU='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-Z4bfmcpaepVv53adf4j5rCtao4udtMCtspxcXuFvhMU='; script-src 'sha256-KhQs/in0ZCA1xIbdpF14SR9b5nIChtQ5mbe8u0xP6Fg='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#050f20">
 <title>LocationOS · Nairobi apartment costs and rental yields</title>
@@ -92,12 +92,24 @@ dd{margin:3px 0;color:#dae7fc}
 }
 @media(max-width:480px){.actions{display:grid;grid-template-columns:1.28fr 1fr}.actions button{font-size:14px;padding:10px 6px}.intro>small{font-size:13px}.sample .row{font-size:15px}dialog{font-size:15px}.line{font-size:14px}.line b{white-space:nowrap}}
 @media(max-width:360px){.intro h1{font-size:31px}.actions{grid-template-columns:1fr}.sample{padding:12px}.line{flex-wrap:wrap;gap:3px}.sample .row{gap:4px;font-size:14px}}
+.supportNav{display:flex;align-items:center;gap:24px}
+.supportNav button{padding:9px 16px;color:#dcecff;border-color:#365d90}
+dialog a{color:#91c9ff;overflow-wrap:anywhere;text-underline-offset:4px}
+.mail{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px;background:#0d2440;border-radius:14px}
+.mail a{font-weight:600;user-select:all}
+.mail button{font-size:14px;padding:8px 12px}
+#copyResult:empty{margin:0}
+@media(max-width:480px){
+ .supportNav{gap:14px}.stage{font-size:12px;gap:6px}
+ .supportNav button{font-size:14px;padding:8px 10px}
+ .mail{padding:12px;font-size:14px}
+}
 </style>
 </head>
 <body>
 <header><div class="bar">
 <div class="logo" aria-label="LocationOS" role="img"><i>L</i>OS<small>Location<span>OS</span></small></div>
-<span class="stage">Private beta</span>
+<div class="supportNav"><span class="stage">Private beta</span><button data-page="contact" aria-haspopup="dialog">Contact us</button></div>
 </div></header>
 <div id="home"><main>
 <section class="welcome">
@@ -122,7 +134,7 @@ dd{margin:3px 0;color:#dae7fc}
 <button data-page="guide"><small>03 &nbsp; / &nbsp; QUICK GUIDE</small><strong>What does IRR mean?</strong>Understand the numbers behind a return.</button>
 </section>
 <noscript>Enable JavaScript to explore the example.</noscript>
-<footer><span>Illustrative figures and image only. Verify prices, rents and loan terms before buying.</span><button data-page="privacy">Privacy</button><a href="terms.html">Terms of use</a></footer>
+<footer><span>Illustrative figures and image only. Verify prices, rents and loan terms before buying.</span><button data-page="contact" aria-haspopup="dialog">Contact us</button><a href="mailto:support@mail.locationos.site">support@mail.locationos.site</a><button data-page="privacy">Privacy</button><a href="terms.html">Terms of use</a></footer>
 </main></div>
 <dialog id="demo" aria-labelledby="title">
 <div class="row"><div class="kicker" id="label">KILIMANI &nbsp; / &nbsp; EXAMPLE</div><button id="close" aria-label="Close">×</button></div>
@@ -159,17 +171,24 @@ dd{margin:3px 0;color:#dae7fc}
 <dt>Operating yield</dt><dd>Subtract running costs and lost rent first. With full occupancy and KES 120,000 in annual costs, the yield falls to 7% before financing and tax.</dd>
 </dl><button class="primary" data-page="rent">Try the rental example →</button>
 </section>
+<section id="contact" hidden>
+<p>For help with LocationOS, your account or a privacy request, email our support team.</p>
+<div class="mail"><a id="supportAddress" href="mailto:support@mail.locationos.site">support@mail.locationos.site</a><button id="copyEmail" type="button">Copy email</button></div>
+<p id="copyResult" role="status"></p>
+<p class="detail">Keep passwords, verification codes, invitation links and private documents out of your email.</p>
+</section>
 <section id="privacy" hidden>
 <p>The example runs in your browser. This page has no sign-up form and does not send the numbers you choose to LocationOS.</p>
 <p>The hosting provider may process routine web requests. The private beta has separate access and privacy controls.</p>
 <p>For questions about information you submitted to the former waitlist, see the <a href="privacy.html">waitlist privacy policy</a>.</p>
+<p>For privacy requests, email <a href="mailto:support@mail.locationos.site">support@mail.locationos.site</a>.</p>
 </section>
 </dialog>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
 const money = amount => 'KES ' + Math.round(amount).toLocaleString('en-KE');
-const titles = {buyer:'Can I afford it?',rent:'Will rent cover my costs?',guide:'What does IRR mean?',privacy:'Privacy on this page'};
+const titles = {buyer:'Can I afford it?',rent:'Will rent cover my costs?',guide:'What does IRR mean?',privacy:'Privacy on this page',contact:'Contact us'};
 const dialog = byId('demo');
 function update() {
   const rate = byId('rate').valueAsNumber;
@@ -194,13 +213,22 @@ function update() {
 function showPage(id) {
   for (const key of Object.keys(titles)) byId(key).hidden = key !== id;
   byId('title').textContent = titles[id];
-  byId('label').textContent = id === 'privacy' ? 'LOCATIONOS' : id === 'guide' ? 'QUICK GUIDE' : 'KILIMANI  /  EXAMPLE';
+  byId('copyResult').textContent = '';
+  byId('label').textContent = ['privacy','contact'].includes(id) ? 'LOCATIONOS' : id === 'guide' ? 'QUICK GUIDE' : 'KILIMANI  /  EXAMPLE';
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   byId('close').focus({preventScroll:true});
 }
 document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
 byId('close').addEventListener('click', () => dialog.close());
+byId('copyEmail').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(byId('supportAddress').textContent);
+    byId('copyResult').textContent = 'Email address copied.';
+  } catch {
+    byId('copyResult').textContent = 'Select the address above and copy it manually.';
+  }
+});
 for (const id of ['rate','empty']) byId(id).addEventListener('input', update);
 update();
 </script>
